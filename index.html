@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Регистрация участников</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 16px;
+      background: #f4f6f8;
+      color: #222;
+    }
+
+    form, .participant {
+      background: white;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+    }
+
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 11px;
+      margin-top: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 5px;
+      background: #1769aa;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0f5288;
+    }
+
+    .participant {
+      padding: 12px 16px;
+    }
+
+    #message {
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Регистрация участников</h1>
+
+  <form id="registration-form">
+    <input id="first-name" type="text" placeholder="Имя" required>
+    <input id="last-name" type="text" placeholder="Фамилия" required>
+    <input id="class-name" type="text" placeholder="Класс, например 11А" required>
+    <button type="submit">Зарегистрироваться</button>
+    <p id="message" aria-live="polite"></p>
+  </form>
+
+  <h2>Участники</h2>
+  <div id="participants"></div>
+
+  <script>
+    const STORAGE_KEY = "tournamentParticipants";
+    const form = document.querySelector("#registration-form");
+    const list = document.querySelector("#participants");
+    const message = document.querySelector("#message");
+
+    function loadParticipants() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function showParticipants() {
+      const participants = loadParticipants();
+      list.replaceChildren();
+
+      if (participants.length === 0) {
+        list.textContent = "Пока никто не зарегистрировался.";
+        return;
+      }
+
+      participants.forEach((participant, index) => {
+        const card = document.createElement("div");
+        card.className = "participant";
+        card.textContent =
+          `${index + 1}. ${participant.firstName} ${participant.lastName} — ${participant.className}`;
+        list.appendChild(card);
+      });
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const participant = {
+        firstName: document.querySelector("#first-name").value.trim(),
+        lastName: document.querySelector("#last-name").value.trim(),
+        className: document.querySelector("#class-name").value.trim()
+      };
+
+      if (
+  !participant.firstName ||
+  !participant.lastName ||
+  !participant.className
+) {
+  message.textContent = "Заполни все поля.";
+  return;
+}
+
+      const participants = loadParticipants();
+      participants.push(participant);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(participants));
+
+      form.reset();
+      message.textContent = "Регистрация прошла успешно.";
+      showParticipants();
+    });
+
+    showParticipants();
+  </script>
+</body>
+</html
